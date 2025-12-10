@@ -101,6 +101,10 @@
                         <span class="text-brand-green">Estándar</span>
                         <span class="text-blue-500">Premium</span>
                     </div>
+                    <!-- ELEMENTO RESTAURADO -->
+                    <p id="budgetFeedback" class="text-xs text-center mt-3 font-medium text-slate-500 bg-white p-2 rounded border border-slate-100 shadow-sm">
+                        Modo Equilibrado
+                    </p>
                 </div>
 
                 <div class="space-y-4 mb-8">
@@ -108,7 +112,7 @@
                         <label class="text-xs font-bold text-slate-500 uppercase ml-1 mb-2 block text-brand-green">
                             <i class="fas fa-heart mr-1"></i> Priorizar / Tengo en casa
                         </label>
-                        <input type="text" id="prioritiesInput" placeholder="Ej: Verde, Yuca, Atún..." 
+                        <input type="text" id="prioritiesInput" placeholder="Ej: Camote, Verde, Atún..." 
                         class="w-full bg-emerald-50/50 border border-emerald-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition placeholder-slate-400">
                         <p class="text-[10px] text-slate-400 mt-1 ml-1">El sistema priorizará recetas con esto.</p>
                     </div>
@@ -212,7 +216,7 @@
         </div>
     </main>
 
-    <!-- Modales (Medidas, Receta, IA) -->
+    <!-- Modales -->
     
     <!-- Medidas -->
     <div id="measureModal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity" onclick="toggleMeasureGuide()">
@@ -326,7 +330,7 @@
         };
 
         function init() {
-            const saved = localStorage.getItem('nutriplan_ecuador_v3'); // Updated key
+            const saved = localStorage.getItem('nutriplan_ecuador_v6'); // New key to reset state
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -345,7 +349,7 @@
             calculateShopping();
         }
 
-        function saveState() { localStorage.setItem('nutriplan_ecuador_v3', JSON.stringify(state)); }
+        function saveState() { localStorage.setItem('nutriplan_ecuador_v6', JSON.stringify(state)); }
 
         function recalculateMacros() {
             state.profile.weight = parseFloat(document.getElementById('inputWeight').value) || 86;
@@ -358,53 +362,75 @@
             saveState();
         }
 
-        // --- BASE DE DATOS ECUATORIANA REVISADA (Menos Pescado, Más Atún) ---
+        // --- BASE DE DATOS ECUATORIANA ---
         const soupsDB = [
-            { name: "Sancocho de Pollo", icon: "🍲", cost: 0.8, ing: ["Pollo sin piel", "Yuca", "Choclo", "Cilantro", "Zanahoria"], tip: "Come primero el líquido.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con cebolla, ajo y sal.</li><li>Añadir pollo sin piel, zanahoria y choclo.</li><li>Al final poner yuca hasta suavizar.</li><li>Servir con cilantro.</li></ol>" },
-            { name: "Locro de Zapallo", icon: "🎃", cost: 0.5, ing: ["Zapallo", "Papa", "Queso Fresco", "Aguacate"], tip: "Cremoso sin grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Refrito de cebolla sin aceite.</li><li>Cocinar zapallo y papa hasta deshacerse.</li><li>Aplastar para espesar.</li><li>Servir con queso y aguacate.</li></ol>" },
-            { name: "Sopa de Quinua", icon: "🥣", cost: 0.6, ing: ["Quinua", "Leche descremada", "Quesillo", "Cebolla"], tip: "Superalimento andino.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Lavar bien la quinua.</li><li>Cocinar con refrito de cebolla y achiote.</li><li>Agregar papa picada.</li><li>Al final leche y quesillo.</li></ol>" },
-            { name: "Caldo de Bolas (Falso)", icon: "🥣", cost: 0.9, ing: ["Verde", "Carne magra", "Maní (poco)", "Verduras"], tip: "Más relleno, menos masa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir verde para la masa.</li><li>Rellenar con carne y verdura.</li><li>Cocinar en caldo de res desgrasado.</li></ol>" },
-            { name: "Sopa de Avena y Queso", icon: "🥣", cost: 0.4, ing: ["Avena", "Queso", "Leche"], tip: "Baja colesterol.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con cebolla.</li><li>Añadir avena disuelta y espesar.</li><li>Queso y leche al final.</li></ol>" },
-            { name: "Sopa de Fideo con Queso", icon: "🍜", cost: 0.4, ing: ["Fideo cabello", "Queso", "Papa", "Leche"], tip: "Clásico reconfortante.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con refrito blanco.</li><li>Añadir papa picada fina.</li><li>Agregar fideo y cocinar.</li><li>Terminar con leche y queso.</li></ol>" }
+            { name: "Sancocho de Pollo", icon: "🍲", cost: 0.80, ing: ["Pollo sin piel", "Yuca", "Choclo", "Cilantro", "Zanahoria"], tip: "Come primero el líquido.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con cebolla, ajo y sal.</li><li>Añadir pollo sin piel, zanahoria y choclo.</li><li>Al final poner yuca hasta suavizar.</li><li>Servir con cilantro.</li></ol>" },
+            { name: "Locro de Zapallo", icon: "🎃", cost: 0.50, ing: ["Zapallo", "Papa", "Queso Fresco", "Aguacate"], tip: "Cremoso sin grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Refrito de cebolla sin aceite.</li><li>Cocinar zapallo y papa hasta deshacerse.</li><li>Aplastar para espesar.</li><li>Servir con queso y aguacate.</li></ol>" },
+            { name: "Sopa de Quinua", icon: "🥣", cost: 0.60, ing: ["Quinua", "Leche descremada", "Quesillo", "Cebolla"], tip: "Superalimento andino.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Lavar bien la quinua.</li><li>Cocinar con refrito de cebolla y achiote.</li><li>Agregar papa picada.</li><li>Al final leche y quesillo.</li></ol>" },
+            { name: "Caldo de Bolas (Falso)", icon: "🥣", cost: 0.90, ing: ["Verde", "Carne magra", "Maní (poco)", "Verduras"], tip: "Más relleno, menos masa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir verde para la masa.</li><li>Rellenar con carne y verdura.</li><li>Cocinar en caldo de res desgrasado.</li></ol>" },
+            { name: "Sopa de Avena y Queso", icon: "🥣", cost: 0.40, ing: ["Avena", "Queso", "Leche"], tip: "Baja colesterol.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con cebolla.</li><li>Añadir avena disuelta y espesar.</li><li>Queso y leche al final.</li></ol>" },
+            { name: "Sopa de Fideo con Queso", icon: "🍜", cost: 0.45, ing: ["Fideo cabello", "Queso", "Papa", "Leche"], tip: "Clásico reconfortante.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con refrito blanco.</li><li>Añadir papa picada fina.</li><li>Agregar fideo y cocinar.</li><li>Terminar con leche y queso.</li></ol>" }
         ];
 
         const mainsDB = [
-            { name: "Estofado de Carne con Mellocos", icon: "🥩", cost: 1.2, ing: ["Carne res magra", "Mellocos", "Tomate", "Arroz (poco)"], tip: "Melloco es excelente para el estómago.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Sellar carne con agua.</li><li>Guisar con tomate y mellocos enteros.</li><li>Servir con arroz.</li></ol>" },
-            { name: "Pollo al Jugo con Yuca", icon: "🍗", cost: 1.0, ing: ["Pollo", "Tomate", "Pimiento", "Yuca cocida"], tip: "Sin aceite.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licuar tomate y pimiento.</li><li>Cocinar pollo en ese jugo.</li><li>Acompañar con yuca.</li></ol>" },
-            { name: "Torrejas de Atún", icon: "🐟", cost: 0.7, ing: ["Atún (agua)", "Avena", "Huevo", "Ensalada"], tip: "Económico y nutritivo.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar atún escurrido con avena y huevo.</li><li>Formar tortitas.</li><li>Asar en sartén antiadherente.</li></ol>" },
-            { name: "Menestra de Fréjol", icon: "🍛", cost: 0.6, ing: ["Fréjol Rojo", "Huevo Duro", "Arroz"], tip: "Fibra.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Remojar fréjol.</li><li>Cocinar con pimiento entero.</li><li>Servir sin refrito graso.</li></ol>" },
-            { name: "Seco de Pollo (Sin Piel)", icon: "🥘", cost: 1.0, ing: ["Pollo", "Naranjilla", "Cilantro", "Arroz amarillo"], tip: "Acidez natural corta la grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Estofar pollo con licuado de naranjilla y paiteña.</li><li>Mucho cilantro al final.</li></ol>" },
-            { name: "Tallarín de Atún", icon: "🍝", cost: 0.8, ing: ["Fideo", "Atún", "Tomate", "Pimiento"], tip: "Rápido y sano.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar fideo.</li><li>Hacer salsa de tomate natural con atún.</li><li>Mezclar.</li></ol>" }
+            { name: "Pollo al Horno con Camote", icon: "🍗", cost: 1.10, ing: ["Pollo", "Camote", "Ensalada"], tip: "Vitamina A para el hígado.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Sazonar pollo y bastones de camote con especias.</li><li>Hornear a 200°C por 35-40 min.</li><li>Servir con ensalada fresca.</li></ol>" },
+            { name: "Estofado de Carne con Mellocos", icon: "🥩", cost: 1.50, ing: ["Carne res magra", "Mellocos", "Tomate", "Arroz (poco)"], tip: "Melloco protege el estómago.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Sellar carne con agua.</li><li>Guisar con tomate y mellocos enteros.</li><li>Servir con arroz.</li></ol>" },
+            { name: "Tilapia al Vapor (Maito)", icon: "🐟", cost: 1.80, ing: ["Tilapia/Pescado", "Yuca", "Ensalada", "Limón"], tip: "Omega 3.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Envolver pescado en hoja (o papel aluminio) con tomate y cebolla.</li><li>Asar o vaporizar 15 min.</li></ol>" },
+            { name: "Albacora Encebollada (Seco)", icon: "🐟", cost: 1.40, ing: ["Albacora", "Yuca", "Cebolla", "Tomate"], tip: "Proteína magra del mar.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Estofar albacora en salsa de tomate y cebolla.</li><li>Servir con yuca cocida.</li></ol>" },
+            { name: "Pollo al Jugo con Yuca", icon: "🍗", cost: 1.00, ing: ["Pollo", "Tomate", "Pimiento", "Yuca cocida"], tip: "Sin aceite.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licuar tomate y pimiento.</li><li>Cocinar pollo en ese jugo.</li><li>Acompañar con yuca.</li></ol>" },
+            { name: "Torrejas de Atún", icon: "🐟", cost: 0.75, ing: ["Atún (agua)", "Avena", "Huevo", "Ensalada"], tip: "Económico y nutritivo.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar atún escurrido con avena y huevo.</li><li>Formar tortitas.</li><li>Asar en sartén antiadherente.</li></ol>" },
+            { name: "Menestra de Fréjol", icon: "🍛", cost: 0.65, ing: ["Fréjol Rojo", "Huevo Duro", "Arroz"], tip: "Fibra.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Remojar fréjol.</li><li>Cocinar con pimiento entero.</li><li>Servir sin refrito graso.</li></ol>" },
+            { name: "Seco de Pollo (Sin Piel)", icon: "🥘", cost: 1.00, ing: ["Pollo", "Naranjilla", "Cilantro", "Arroz amarillo"], tip: "Acidez natural corta la grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Estofar pollo con licuado de naranjilla y paiteña.</li><li>Mucho cilantro al final.</li></ol>" },
+            { name: "Tallarín de Atún", icon: "🍝", cost: 0.85, ing: ["Fideo", "Atún", "Tomate", "Pimiento"], tip: "Rápido y sano.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar fideo.</li><li>Hacer salsa de tomate natural con atún.</li><li>Mezclar.</li></ol>" }
         ];
 
         const breakfastDB = [
-            { name: "Tigrillo de Verde (Asado)", icon: "🍌", cost: 0.5, ing: ["Verde", "Huevo", "Queso", "Café"], tip: "Verde asado, no frito.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Asar o hervir verde.</li><li>Majar con agua caliente.</li><li>Mezclar con huevo revuelto sin aceite.</li></ol>" },
-            { name: "Bolón de Maduro (Horno)", icon: "🍌", cost: 0.5, ing: ["Maduro", "Queso"], tip: "Dulzor natural.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir maduro con cáscara.</li><li>Majar con queso.</li><li>Hornear para dorar.</li></ol>" },
-            { name: "Mote Pillo Light", icon: "🌽", cost: 0.4, ing: ["Mote", "Huevo", "Cebolla blanca"], tip: "Energía duradera.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Refreír cebolla con agua.</li><li>Añadir huevos y revolver.</li><li>Mezclar con mote caliente.</li></ol>" },
-            { name: "Batido de Papaya/Avena", icon: "🥤", cost: 0.6, ing: ["Papaya", "Avena", "Agua"], tip: "Digestión perfecta.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licuar papaya con avena remojada y agua.</li><li>Sin azúcar.</li></ol>" },
-            { name: "Tortilla de Yuca", icon: "🥞", cost: 0.4, ing: ["Yuca", "Queso"], tip: "Sin gluten.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Majar yuca hervida.</li><li>Rellenar con queso.</li><li>Dorar en tiesto o sartén seco.</li></ol>" },
-            { name: "Tostadas con Huevo", icon: "🍞", cost: 0.5, ing: ["Pan Integral", "Huevo", "Tomate"], tip: "Rápido.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Tostar pan.</li><li>Huevo duro encima.</li></ol>" }
+            { name: "Tortillas de Camote", icon: "🍠", cost: 0.40, ing: ["Camote", "Queso", "Huevo"], tip: "Camote tiene bajo índice glucémico.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar camote y majar.</li><li>Mezclar con huevo y queso.</li><li>Asar tortitas en sartén sin aceite.</li></ol>" },
+            { name: "Tigrillo de Verde (Asado)", icon: "🍌", cost: 0.55, ing: ["Verde", "Huevo", "Queso", "Café"], tip: "Verde asado, no frito.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Asar o hervir verde.</li><li>Majar con agua caliente.</li><li>Mezclar con huevo revuelto sin aceite.</li></ol>" },
+            { name: "Bolón de Maduro (Horno)", icon: "🍌", cost: 0.50, ing: ["Maduro", "Queso"], tip: "Dulzor natural.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir maduro con cáscara.</li><li>Majar con queso.</li><li>Hornear para dorar.</li></ol>" },
+            { name: "Mote Pillo Light", icon: "🌽", cost: 0.45, ing: ["Mote", "Huevo", "Cebolla blanca"], tip: "Energía duradera.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Refreír cebolla con agua.</li><li>Añadir huevos y revolver.</li><li>Mezclar con mote caliente.</li></ol>" },
+            { name: "Batido de Papaya/Avena", icon: "🥤", cost: 0.60, ing: ["Papaya", "Avena", "Agua"], tip: "Digestión perfecta.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licuar papaya con avena remojada y agua.</li><li>Sin azúcar.</li></ol>" },
+            { name: "Tortilla de Yuca", icon: "🥞", cost: 0.45, ing: ["Yuca", "Queso"], tip: "Sin gluten.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Majar yuca hervida.</li><li>Rellenar con queso.</li><li>Dorar en tiesto o sartén seco.</li></ol>" },
+            { name: "Tostadas con Huevo", icon: "🍞", cost: 0.50, ing: ["Pan Integral", "Huevo", "Tomate"], tip: "Rápido.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Tostar pan.</li><li>Huevo duro encima.</li></ol>" }
         ];
 
         const dinnerDB = [
-            { name: "Ceviche de Chocho", icon: "🥣", cost: 0.8, ing: ["Chochos", "Tomate", "Limón", "Tostado (poco)"], tip: "Proteína pura vegetal.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar chocho lavado con salsa de tomate natural.</li><li>Limón y sal.</li></ol>" },
-            { name: "Ensalada de Atún", icon: "🥗", cost: 0.8, ing: ["Atún", "Lechuga", "Limón"], tip: "Ligero.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar atún en agua con vegetales.</li></ol>" },
-            { name: "Crema de Verduras", icon: "🥦", cost: 0.5, ing: ["Brócoli", "Zanahoria"], tip: "Fácil digestión.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir y licuar verduras.</li></ol>" },
-            { name: "Tortilla de Huevo", icon: "🍳", cost: 0.4, ing: ["Huevo", "Espinaca"], tip: "Proteína.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Batir y cuajar en sartén.</li></ol>" },
-            { name: "Morocho de Fruta", icon: "🍧", cost: 0.6, ing: ["Morocho partido", "Leche descremada", "Canela"], tip: "Reconfortante (poca cantidad).", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar morocho hasta suavizar.</li><li>Añadir leche y canela.</li></ol>" }
+            { name: "Crema de Camote", icon: "🥣", cost: 0.45, ing: ["Camote", "Zanahoria", "Jengibre"], tip: "Antiinflamatorio natural.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir camote y zanahoria con jengibre.</li><li>Licuar hasta obtener crema suave.</li></ol>" },
+            { name: "Ceviche de Chocho", icon: "🥣", cost: 0.80, ing: ["Chochos", "Tomate", "Limón", "Tostado (poco)"], tip: "Proteína pura vegetal.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar chocho lavado con salsa de tomate natural.</li><li>Limón y sal.</li></ol>" },
+            { name: "Ensalada de Atún", icon: "🥗", cost: 0.85, ing: ["Atún", "Lechuga", "Limón"], tip: "Ligero.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar atún en agua con vegetales.</li></ol>" },
+            { name: "Crema de Verduras", icon: "🥦", cost: 0.50, ing: ["Brócoli", "Zanahoria"], tip: "Fácil digestión.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir y licuar verduras.</li></ol>" },
+            { name: "Tortilla de Huevo", icon: "🍳", cost: 0.40, ing: ["Huevo", "Espinaca"], tip: "Proteína.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Batir y cuajar en sartén.</li></ol>" },
+            { name: "Morocho de Fruta", icon: "🍧", cost: 0.60, ing: ["Morocho partido", "Leche descremada", "Canela"], tip: "Reconfortante (poca cantidad).", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar morocho hasta suavizar.</li><li>Añadir leche y canela.</li></ol>" }
         ];
 
         function updateBudgetUI() {
             const val = document.getElementById('budgetRange').value;
             state.config.budget = parseInt(val);
             document.getElementById('budgetDisplay').innerText = `$${val}`;
+            
+            const feedback = document.getElementById('budgetFeedback');
+            if(feedback) { // Safety check
+                if (val <= 20) feedback.innerText = "Modo Ahorro: Prioridad huevos, granos y avena.";
+                else if (val <= 45) feedback.innerText = "Modo Equilibrado: Incluye Pollo y frutas.";
+                else feedback.innerText = "Modo Libre: Incluye Pescado y cortes especiales.";
+            }
         }
 
         function getRandom(arr, excludeName) {
+            // 1. Filter out dislikes
             let pool = arr.filter(item => !state.config.dislikes.some(d => item.name.toLowerCase().includes(d.toLowerCase())));
             if(pool.length === 0) pool = arr;
 
-            // Prioridad
+            // 2. FILTER BY BUDGET
+            const dailyBudget = state.config.budget / 7;
+            const maxMealCost = dailyBudget * 0.45; // Flexible cap
+
+            if (state.config.budget < 35) { 
+                 const affordable = pool.filter(item => item.cost <= maxMealCost);
+                 if (affordable.length > 0) pool = affordable;
+            }
+
+            // 3. PRIORITIZE
             if (state.config.priorities.length > 0) {
                 const priorityPool = pool.filter(item => 
                     state.config.priorities.some(p => 
@@ -496,25 +522,23 @@
 
         function calculateShopping() {
             const list = {}; let total = 0;
-            const add = (name, cost, cat) => {
-                const clean = name.split("(")[0].trim();
-                if (!list[cat]) list[cat] = {};
-                if (!list[cat][clean]) list[cat][clean] = {qty: 0, cost: 0};
-                list[cat][clean].qty++;
-                list[cat][clean].cost += cost;
-                total += cost;
-            };
+            let mealSum = 0;
 
             state.plan.forEach(day => {
                 [day.bf, day.lunch, day.dinner].forEach(meal => {
+                    mealSum += meal.cost;
                     if (meal.ing) {
                         meal.ing.forEach(ing => {
                             let cat = "Varios";
                             const low = ing.toLowerCase();
                             if(low.match(/pollo|carne|pescado|atún|huevo|queso|tilapia|albacora/)) cat = "Proteínas";
-                            else if(low.match(/arroz|verde|yuca|papa|avena|pan|fideo|mote|quinua|melloco|plátano|maduro/)) cat = "Carbos";
-                            else if(low.match(/tomate|cebolla|pimiento|zanahoria|espinaca|fruta|manzana|aguacate|zapallo|cilantro|acelga|chocho|palmito|papaya|piña/)) cat = "Verduras/Frutas";
-                            add(ing, 0.3, cat);
+                            else if(low.match(/arroz|verde|yuca|papa|avena|pan|fideo|mote|quinua|melloco|plátano|maduro|camote/)) cat = "Carbos";
+                            else if(low.match(/tomate|cebolla|pimiento|zanahoria|espinaca|fruta|manzana|aguacate|zapallo|cilantro|acelga|chocho|palmito|papaya|piña|jengibre/)) cat = "Verduras/Frutas";
+                            
+                            const clean = ing.split("(")[0].trim();
+                            if (!list[cat]) list[cat] = {};
+                            if (!list[cat][clean]) list[cat][clean] = {qty: 0};
+                            list[cat][clean].qty++;
                         });
                     }
                 });
@@ -531,7 +555,6 @@
                     itemsHtml += `<li class="flex justify-between py-2 border-b border-slate-50 last:border-0 text-sm text-slate-600">
                         <span>${item}</span> 
                         <div class="flex gap-2">
-                            <span class="text-xs text-brand-green font-bold">$${data.cost.toFixed(2)}</span>
                             <span class="bg-slate-100 text-slate-500 px-2 rounded text-xs font-bold">x${data.qty}</span>
                         </div>
                     </li>`;
@@ -544,7 +567,7 @@
                         <ul>${itemsHtml}</ul>
                     </div>`;
             });
-            document.getElementById('shoppingTotal').innerText = `$${(total+5).toFixed(2)}`;
+            document.getElementById('shoppingTotal').innerText = `$${(mealSum).toFixed(2)}`;
         }
 
         function switchTab(tab) {

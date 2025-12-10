@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan Pro | Asistente Nutricional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        
+        /* Paleta Profesional */
+        :root {
+            --primary-green: #00a676; /* Verde Menta */
+            --dark-btn: #111827;      /* Azul Noche */
+            --light-bg: #f9fafb;
+        }
+
+        .bg-brand-green { background-color: var(--primary-green); }
+        .text-brand-green { color: var(--primary-green); }
+        .border-brand-green { border-color: var(--primary-green); }
+        .bg-brand-dark { background-color: var(--dark-btn); }
+        
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transition: all 0.2s ease; }
+
+        /* Slider */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
+            background: #ffffff; border: 2px solid var(--primary-green); cursor: pointer; margin-top: -10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: #d1fae5; border-radius: 99px;
+        }
+
+        /* Checkbox */
+        .toggle-checkbox:checked { right: 0; border-color: var(--primary-green); }
+        .toggle-checkbox:checked + .toggle-label { background-color: var(--primary-green); }
+
+        /* AI Typing Animation */
+        .typing-dot {
+            display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: #00a676;
+            animation: typing 1.4s infinite ease-in-out both; margin-right: 2px;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        /* Markdown Styles in Chat */
+        .prose p { margin-bottom: 0.5em; }
+        .prose strong { color: #00a676; }
+        .prose ul { list-style-type: disc; padding-left: 1.2em; margin-bottom: 0.5em; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+    <!-- Navbar -->
+    <nav class="bg-brand-green text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-lg">
+                        <i class="fas fa-leaf text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg tracking-tight">NutriPlan <span class="font-light opacity-90">Pro</span></h1>
+                        <p class="text-[10px] uppercase tracking-wider font-medium opacity-90">Asistente Nutricional Inteligente</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleMeasureGuide()" class="no-print bg-white/10 hover:bg-white/20 px-3 py-2 rounded-full text-xs font-bold transition flex items-center gap-2 border border-white/30">
+                        <i class="fas fa-ruler-combined"></i> <span class="hidden sm:inline">Medidas</span>
+                    </button>
+                    <button onclick="toggleAI()" class="no-print bg-white hover:bg-emerald-50 text-brand-green px-3 py-2 rounded-full text-xs font-bold transition flex items-center gap-2 border border-white/30 shadow-sm animate-pulse">
+                        <i class="fas fa-sparkles"></i> <span class="hidden sm:inline">Asistente IA</span>
+                    </button>
+                    <button onclick="window.print()" class="no-print bg-white/10 hover:bg-white/20 text-white w-9 h-9 rounded-full flex items-center justify-center transition">
+                        <i class="fas fa-print"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
+            
+            <!-- Panel Izquierdo -->
+            <div class="lg:col-span-4 bg-white rounded-2xl p-6 card-shadow border-t-4 border-brand-green relative">
+                <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-sliders-h text-brand-green"></i> Configuración
+                </h2>
+                
+                <div class="mb-8 bg-slate-50 p-5 rounded-xl border border-slate-100">
+                    <div class="flex justify-between items-end mb-4">
+                        <label class="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
+                            <i class="fas fa-wallet"></i> Presupuesto
+                        </label>
+                        <span id="budgetDisplay" class="text-3xl font-bold text-brand-green">$30</span>
+                    </div>
+                    <input type="range" id="budgetRange" min="10" max="70" step="5" value="30" oninput="updateBudgetUI()">
+                    <div class="flex justify-between text-[10px] font-bold mt-3 uppercase tracking-wide">
+                        <span class="text-red-500">Básico</span>
+                        <span class="text-brand-green">Estándar</span>
+                        <span class="text-blue-500">Premium</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mb-8">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase ml-1 mb-2 block text-red-400">
+                            <i class="fas fa-ban mr-1"></i> Exclusiones
+                        </label>
+                        <input type="text" id="dislikesInput" placeholder="Ej: Hígado, Cebolla..." 
+                        class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition placeholder-slate-400">
+                    </div>
+                    
+                    <label class="flex items-center cursor-pointer p-3 border border-slate-100 rounded-lg hover:bg-slate-50 transition justify-between group">
+                        <span class="text-sm font-medium text-slate-600 flex items-center gap-2">
+                            <i class="fas fa-soup text-orange-400"></i> Incluir Sopas
+                        </span>
+                        <div class="relative">
+                            <input type="checkbox" id="soupToggle" class="sr-only peer" checked onchange="generatePlan()">
+                            <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <button onclick="generatePlan()" class="w-full bg-brand-dark hover:bg-slate-900 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-[0.98] flex justify-center items-center gap-3 text-sm">
+                    <i class="fas fa-magic text-emerald-400"></i> Generar Estrategia
+                </button>
+            </div>
+
+            <!-- Panel Derecho -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h3 class="text-sm font-bold text-brand-green uppercase mb-4 flex items-center gap-2">
+                        <i class="fas fa-calculator"></i> Calculadora
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Peso (kg)</label>
+                            <input type="number" id="inputWeight" value="86" class="w-full border border-emerald-100 rounded-lg px-3 py-2 text-brand-green font-bold text-lg focus:outline-none focus:border-emerald-500 bg-emerald-50/30" onchange="recalculateMacros()">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Altura</label>
+                            <input type="number" id="inputHeight" value="165" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-700" onchange="recalculateMacros()">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Edad</label>
+                            <input type="number" id="inputAge" value="24" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-700" onchange="recalculateMacros()">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Actividad</label>
+                            <select id="inputActivity" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-700 text-sm bg-white" onchange="recalculateMacros()">
+                                <option value="1.2">Sedentario</option>
+                                <option value="1.375" selected>Caminata</option>
+                                <option value="1.55">Ejercicio</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-emerald-50 rounded-xl p-4 flex items-center justify-between border border-emerald-100">
+                        <div>
+                            <p class="text-xs text-emerald-800 font-medium">Calorías (Déficit):</p>
+                            <p class="text-3xl font-bold text-brand-green" id="displayCalories">1850 <span class="text-sm font-normal text-emerald-600">kcal</span></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-blue-800 font-medium">Agua:</p>
+                            <p class="text-2xl font-bold text-blue-600" id="displayWater">3.1 <span class="text-sm font-normal text-blue-400">L</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex gap-4 border-b border-slate-200 pb-1">
+                    <button onclick="switchTab('plan')" id="tab-plan" class="px-6 py-3 text-sm font-bold text-brand-green border-b-2 border-brand-green transition bg-white rounded-t-lg">
+                        <i class="fas fa-calendar-week mr-2"></i>Semana Vista
+                    </button>
+                    <button onclick="switchTab('shopping')" id="tab-shopping" class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition">
+                        <i class="fas fa-shopping-cart mr-2"></i>Lista de Compras
+                    </button>
+                </div>
+
+                <!-- Plan View -->
+                <div id="view-plan" class="opacity-100 transition-opacity duration-300">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="weekGrid"></div>
+                </div>
+
+                <!-- Shopping View -->
+                <div id="view-shopping" class="hidden">
+                    <div class="bg-white rounded-2xl p-8 border border-slate-100 card-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold text-slate-800">Lista de Mercado con Precios</h3>
+                            <div class="bg-slate-100 px-4 py-2 rounded-lg text-right">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Total Estimado</p>
+                                <span class="text-2xl font-bold text-emerald-600" id="shoppingTotal">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="shoppingGrid"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modales -->
+    
+    <!-- Medidas -->
+    <div id="measureModal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity" onclick="toggleMeasureGuide()">
+        <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl p-8 relative" onclick="event.stopPropagation()">
+            <button onclick="toggleMeasureGuide()" class="absolute top-4 right-4 text-slate-300 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-1">Guía Visual</h3>
+                <p class="text-slate-500 text-sm">Sin balanza, usa tu mano.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-4xl mb-3">👊</div>
+                    <h4 class="font-bold text-slate-700">1 Puño</h4>
+                    <p class="text-brand-green font-bold text-sm mb-2">= 1 Taza</p>
+                    <p class="text-xs text-slate-500">Arroz, Frutas, Pastas.</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-4xl mb-3">✋</div>
+                    <h4 class="font-bold text-slate-700">Palma</h4>
+                    <p class="text-brand-green font-bold text-sm mb-2">= 100g - 120g</p>
+                    <p class="text-xs text-slate-500">Carnes y Pollo.</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-4xl mb-3">👍</div>
+                    <h4 class="font-bold text-slate-700">Pulgar</h4>
+                    <p class="text-brand-green font-bold text-sm mb-2">= 1 Cucharada</p>
+                    <p class="text-xs text-slate-500">Aceites y Quesos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receta -->
+    <div id="recipeModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity" onclick="closeRecipe()">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transform transition-all scale-100" onclick="event.stopPropagation()">
+            <div id="modalHeader" class="bg-brand-green p-6 relative">
+                <button onclick="closeRecipe()" class="absolute top-4 right-4 text-white/70 hover:text-white transition"><i class="fas fa-times text-xl"></i></button>
+                <div class="flex items-center gap-4">
+                    <div class="bg-white p-3 rounded-2xl shadow-lg text-3xl" id="modalIcon">🍲</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white leading-tight" id="modalTitle">Título</h3>
+                        <div class="flex flex-wrap gap-2 mt-2" id="modalTags"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 max-h-[70vh] overflow-y-auto">
+                 
+                 <!-- AI Analysis Section -->
+                 <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg mb-6 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[10px] font-bold text-indigo-600 uppercase mb-1">Beneficio Clínico</p>
+                            <p class="text-sm text-indigo-900 leading-relaxed font-medium" id="modalTip">...</p>
+                        </div>
+                        <button onclick="analyzeRecipeWithAI()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1 rounded-full shadow transition flex items-center gap-1">
+                            <i class="fas fa-sparkles"></i> <span>Análisis IA</span>
+                        </button>
+                    </div>
+                    <div id="aiRecipeAnalysis" class="hidden mt-3 text-xs text-slate-600 bg-white p-3 rounded border border-indigo-100 italic"></div>
+                </div>
+
+                <div class="mb-6">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-shopping-basket text-brand-green"></i> Ingredientes</h4>
+                    <ul id="modalIngredients" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-fire-alt text-orange-500"></i> Preparación Paso a Paso</h4>
+                    <div id="modalSteps" class="text-sm text-slate-600 space-y-3 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón IA Flotante -->
+    <div class="fixed bottom-6 right-6 z-40 no-print">
+        <button onclick="toggleAI()" class="bg-brand-dark hover:bg-slate-900 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition hover:scale-110 group border-4 border-white">
+            <i class="fas fa-robot text-2xl group-hover:animate-bounce"></i>
+        </button>
+    </div>
+
+    <!-- Chat IA Modal -->
+    <div id="aiModal" class="fixed inset-0 z-50 hidden" onclick="toggleAI()">
+        <div class="absolute bottom-24 right-6 w-80 h-[500px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-100" onclick="event.stopPropagation()">
+            <div class="bg-brand-dark p-4 flex justify-between items-center text-white">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_#10b981]"></div>
+                    <span class="font-bold text-sm">Asistente Clínico (AI)</span>
+                </div>
+                <button onclick="toggleAI()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chatHistory" class="flex-1 p-4 overflow-y-auto bg-slate-50 space-y-3 text-sm">
+                <!-- Welcome Message -->
+                <div class="flex justify-start">
+                    <div class="bg-white border border-slate-200 text-slate-600 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm max-w-[85%]">
+                        Hola. Soy tu asistente clínico virtual. Conozco tu diagnóstico de <b>Hígado Graso S3</b> y <b>Poliglobulia</b>. Pregúntame sobre alimentos, síntomas o tu plan.
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 bg-white border-t border-slate-100 flex gap-2">
+                <input type="text" id="aiInput" placeholder="Pregunta algo..." class="flex-1 bg-slate-100 rounded-lg px-3 py-2 text-xs focus:outline-none" onkeypress="handleEnter(event)">
+                <button onclick="sendMessage()" class="text-brand-green hover:bg-emerald-50 p-2 rounded-lg transition"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Key Configuration
+        const apiKey = ""; // Set by environment
+
+        // State
+        let state = {
+            profile: { weight: 86, height: 165, age: 24, activity: 1.375 },
+            config: { budget: 30, useSoups: true, dislikes: [] },
+            plan: []
+        };
+
+        function init() {
+            const saved = localStorage.getItem('nutriplan_pro_v1'); // Updated key
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    if(document.getElementById('budgetRange')) document.getElementById('budgetRange').value = state.config.budget;
+                    if(document.getElementById('soupToggle')) document.getElementById('soupToggle').checked = state.config.useSoups;
+                    if(document.getElementById('dislikesInput')) document.getElementById('dislikesInput').value = state.config.dislikes.join(", ");
+                    if(document.getElementById('inputWeight')) document.getElementById('inputWeight').value = state.profile.weight;
+                } catch(e) { console.log("Resetting"); }
+            }
+            recalculateMacros();
+            updateBudgetUI();
+            if(!state.plan || state.plan.length === 0) generatePlan();
+            else renderPlan();
+            calculateShopping();
+        }
+
+        function saveState() { localStorage.setItem('nutriplan_pro_v1', JSON.stringify(state)); }
+
+        function recalculateMacros() {
+            state.profile.weight = parseFloat(document.getElementById('inputWeight').value) || 86;
+            const bmr = (10 * state.profile.weight) + (6.25 * 165) - (5 * 24) + 5;
+            const tdee = bmr * 1.375;
+            const goal = Math.round(tdee - 500); 
+            const water = (state.profile.weight / 7) * 0.25;
+            document.getElementById('displayCalories').innerHTML = `${goal} <span class="text-sm font-normal text-emerald-600">kcal</span>`;
+            document.getElementById('displayWater').innerHTML = `${Math.max(3.0, water).toFixed(1)} <span class="text-sm font-normal text-blue-400">L</span>`;
+            saveState();
+        }
+
+        // DATABASE DE RECETAS - INSTRUCCIONES MEJORADAS
+        const soupsDB = [
+            { name: "Sancocho de Pollo Light", icon: "🍲", cost: 0.8, ing: ["Pollo sin piel", "Yuca (poca)", "Choclo", "Cilantro", "Zanahoria"], tip: "Come primero el líquido para saciarte.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hierve 1.5 litros de agua con cebolla blanca, ajo machacado y sal al gusto.</li><li>Añade las presas de pollo <b>sin piel</b> y cocina a fuego medio por 20 minutos.</li><li>Agrega la zanahoria picada en cubos y el choclo en rodajas. Cocina 10 minutos más.</li><li>Al final, pon la yuca en trozos pequeños y cocina hasta que esté suave pero firme.</li><li>Apaga el fuego y añade abundante cilantro picado antes de servir.</li></ol>" },
+            { name: "Locro de Zapallo", icon: "🎃", cost: 0.5, ing: ["Zapallo Macre", "Papa pequeña", "Queso Fresco", "Aguacate"], tip: "Textura cremosa sin grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Haz un refrito rápido con cebolla blanca picada fina, una pizca de achiote y una cucharada de agua (sin aceite).</li><li>Añade el zapallo y la papa pelados y picados en cubos medianos.</li><li>Cubre con agua caliente justo hasta tapar los ingredientes.</li><li>Cocina a fuego medio-alto hasta que el zapallo se deshaga y la papa esté muy suave.</li><li>Aplasta con un tenedor o batidor de alambre para espesar la sopa naturalmente.</li><li>Sirve caliente decorando con cubitos de queso fresco y una rodaja de aguacate.</li></ol>" },
+            { name: "Sopa de Avena y Queso", icon: "🥣", cost: 0.4, ing: ["Avena en hojuelas", "Leche descremada", "Queso", "Cilantro"], tip: "Reduce el colesterol.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hierve 1 litro de agua con una rama de cebolla blanca y sal.</li><li>Aparte, disuelve 4 cucharadas de avena en media taza de agua fría para que no se haga bolas.</li><li>Vierte la avena disuelta en el agua hirviendo y baja la llama al mínimo.</li><li>Mueve constantemente con cuchara de palo por 5-7 minutos hasta que espese.</li><li>Agrega un chorrito de leche descremada y el queso picado. Apaga inmediatamente.</li></ol>" }
+        ];
+
+        const mainsDB = [
+            { name: "Pollo al Jugo", icon: "🍗", cost: 1.0, ing: ["Pollo", "Tomate", "Pimiento", "Arroz (1 puño)"], tip: "Sin una gota de aceite.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licúa 2 tomates riñón maduros, 1 pimiento verde y media cebolla paiteña con un chorrito de agua.</li><li>Sazona las presas de pollo (sin piel) con comino, ajo y sal.</li><li>Coloca el pollo en una olla profunda y vierte el licuado encima (debe cubrirlo casi todo).</li><li>Tapa y cocina a fuego medio durante 35-40 minutos. Revisa que no se seque.</li><li>Sirve bañado en su propia salsa roja natural acompañado de arroz lavado.</li></ol>" },
+            { name: "Pescado al Vapor", icon: "🐟", cost: 1.5, ing: ["Pescado Blanco", "Yuca cocida", "Ensalada", "Limón"], tip: "Omega 3 puro.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Sazona el filete de pescado con sal, pimienta negra y el jugo de un limón.</li><li>En una sartén antiadherente fría, haz una 'cama' con rodajas de tomate y aros de cebolla.</li><li>Coloca el pescado encima de los vegetales.</li><li>Tapa la sartén herméticamente y enciende el fuego al mínimo.</li><li>Cocina por 12-15 minutos. El pescado se cocerá en sus propios jugos y el vapor del tomate.</li></ol>" },
+            { name: "Menestra de Lenteja", icon: "🍛", cost: 0.6, ing: ["Lentejas", "Huevo Duro", "Arroz (poco)"], tip: "Hierro vegetal.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Remoja la lenteja la noche anterior (mínimo 8 horas).</li><li>Descarta esa agua y pon la lenteja en olla con agua fresca.</li><li>Añade medio pimiento verde entero y media cebolla entera (solo para dar sabor, luego los retiras).</li><li>Cocina hasta que esté suave (aprox 20 min en olla presión o 40 normal).</li><li>Retira el pimiento y la cebolla. Añade sal, comino y cilantro picado.</li><li>Sirve con arroz y un huevo duro.</li></ol>" }
+        ];
+
+        const breakfastDB = [
+            { name: "Tostadas Integrales", icon: "🍞", cost: 0.5, ing: ["Pan Integral", "Huevo", "Tomate"], tip: "Fibra.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Tuesta 2 rebanadas de pan integral en tostadora o sartén seco.</li><li>Cocina un huevo: puede ser duro (10 min en agua hirviendo) o poché (3 min en agua con vinagre).</li><li>Corta el tomate en rodajas finas.</li><li>Arma la tostada: Pan, tomate, huevo y una pizca de orégano seco encima.</li></ol>" },
+            { name: "Avena con Canela", icon: "🥣", cost: 0.3, ing: ["Avena", "Agua", "Manzana"], tip: "Saciedad.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Pon a hervir una taza de agua con dos ramas de canela y un clavo de olor.</li><li>Cuando hierva y huela rico, añade media taza de avena en hojuelas.</li><li>Baja la llama y cocina moviendo suavemente hasta que tenga la consistencia que te gusta.</li><li>Apaga el fuego. Pica la manzana en cubitos (con cáscara) y échala encima al momento de comer.</li></ol>" },
+            { name: "Bolón Asado", icon: "🍌", cost: 0.5, ing: ["Verde", "Queso"], tip: "Cero fritura.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Pela y corta el verde en trozos. Hiérvelo en agua con sal hasta que esté muy suave.</li><li>Escurre el agua pero guarda un poquito.</li><li>Maja el verde caliente añadiendo una cucharada del agua de cocción para que quede suave.</li><li>Mezcla con queso fresco desmenuzado y forma las bolas con la mano.</li><li>Ponlas en un sartén de teflón caliente sin aceite y dóralas por todos lados unos minutos.</li></ol>" }
+        ];
+
+        const dinnerDB = [
+            { name: "Ensalada de Atún", icon: "🥗", cost: 0.8, ing: ["Atún", "Lechuga", "Limón"], tip: "Cena ligera.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Abre la lata de atún (en agua) y escúrrela muy bien en un colador.</li><li>Lava y desinfecta la lechuga. Troceala con la mano.</li><li>Corta tomate y pepino en cubos pequeños.</li><li>Mezcla todo en un bol. Adereza solo con el jugo de un limón, sal y pimienta.</li></ol>" },
+            { name: "Tortilla de Huevo", icon: "🍳", cost: 0.4, ing: ["Huevo", "Espinaca"], tip: "Proteína.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Pica un puñado de espinaca lavada.</li><li>Bate 2 huevos en un tazón con sal y pimienta.</li><li>Mezcla los huevos con la espinaca.</li><li>Calienta un sartén antiadherente. Vierte la mezcla.</li><li>Cocina a fuego medio hasta que cuaje los bordes, voltea con cuidado y cocina 1 minuto más.</li></ol>" }
+        ];
+
+        function updateBudgetUI() {
+            const val = document.getElementById('budgetRange').value;
+            state.config.budget = parseInt(val);
+            document.getElementById('budgetDisplay').innerText = `$${val}`;
+        }
+
+        function getRandom(arr, excludeName) {
+            let pool = arr.filter(item => !state.config.dislikes.some(d => item.name.toLowerCase().includes(d.toLowerCase())));
+            if(pool.length === 0) pool = arr;
+            if(excludeName) pool = pool.filter(i => i.name !== excludeName);
+            if(pool.length === 0) pool = arr; 
+            return JSON.parse(JSON.stringify(pool[Math.floor(Math.random() * pool.length)]));
+        }
+
+        function generatePlan() {
+            state.config.useSoups = document.getElementById('soupToggle').checked;
+            state.config.dislikes = document.getElementById('dislikesInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+            state.plan = [];
+            const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+            for(let i=0; i<7; i++) {
+                let bf = getRandom(breakfastDB); bf.tag = "Desayuno"; 
+                let lunch = (state.config.useSoups && i%2===0) ? getRandom(soupsDB) : getRandom(mainsDB); lunch.tag = "Almuerzo";
+                let dinner = getRandom(dinnerDB); dinner.tag = "Cena";
+                state.plan.push({ day: days[i], bf, lunch, dinner });
+            }
+            renderPlan(); calculateShopping(); saveState();
+        }
+
+        function swapMeal(dayIdx, type) {
+            const current = state.plan[dayIdx][type];
+            let newMeal;
+            if (type === 'bf') newMeal = getRandom(breakfastDB, current.name);
+            else if (type === 'lunch') newMeal = (state.config.useSoups && Math.random()>0.5) ? getRandom(soupsDB, current.name) : getRandom(mainsDB, current.name);
+            else newMeal = getRandom(dinnerDB, current.name);
+            
+            newMeal.tag = type === 'bf' ? "Desayuno" : (type === 'lunch' ? "Almuerzo" : "Cena");
+            state.plan[dayIdx][type] = newMeal;
+            renderPlan(); calculateShopping(); saveState();
+        }
+
+        function renderPlan() {
+            const grid = document.getElementById('weekGrid');
+            grid.innerHTML = '';
+            state.plan.forEach((day, idx) => {
+                const total = (day.bf.cost + day.lunch.cost + day.dinner.cost).toFixed(2);
+                grid.innerHTML += `
+                    <div class="bg-white rounded-2xl border border-slate-100 card-shadow overflow-hidden card-hover flex flex-col h-full">
+                        <div class="bg-slate-50 p-4 flex justify-between items-center border-b border-slate-100">
+                            <span class="font-bold text-slate-700 flex items-center gap-3">
+                                <span class="bg-brand-green/10 text-brand-green w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">${idx+1}</span>
+                                <span class="text-lg">${day.day}</span>
+                            </span>
+                            <span class="text-xs bg-white border border-slate-200 px-2 py-1 rounded text-slate-400 font-bold">$${total}</span>
+                        </div>
+                        <div class="p-5 space-y-6 flex-1">
+                            ${renderRow(day.bf, idx, 'bf')}
+                            <div class="border-t border-dashed border-slate-200"></div>
+                            ${renderRow(day.lunch, idx, 'lunch')}
+                            <div class="border-t border-dashed border-slate-200"></div>
+                            ${renderRow(day.dinner, idx, 'dinner')}
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function renderRow(item, idx, type) {
+            let color = type==='bf' ? 'text-orange-400' : (type==='lunch' ? 'text-brand-green' : 'text-blue-500');
+            return `
+                <div class="group relative">
+                    <button onclick="swapMeal(${idx}, '${type}')" class="absolute right-0 top-0 text-slate-300 hover:text-brand-green transition opacity-0 group-hover:opacity-100 p-1" title="Cambiar"><i class="fas fa-sync-alt"></i></button>
+                    <div class="cursor-pointer" onclick="openRecipe(${idx}, '${type}')">
+                        <p class="text-[10px] font-bold uppercase ${color} tracking-widest mb-2">${item.tag}</p>
+                        <div class="flex items-start gap-4">
+                            <div class="text-2xl bg-slate-50 w-10 h-10 rounded-full flex items-center justify-center shadow-sm text-slate-700 group-hover:scale-110 transition">${item.icon}</div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-800 leading-tight group-hover:text-brand-green transition pr-4">${item.name}</p>
+                                <p class="text-[11px] text-slate-400 mt-1 truncate w-40">${item.ing.slice(0,2).join(", ")}...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function calculateShopping() {
+            const list = {}; let total = 0;
+            const add = (name, cost, cat) => {
+                const clean = name.split("(")[0].trim();
+                if (!list[cat]) list[cat] = {};
+                if (!list[cat][clean]) list[cat][clean] = {qty: 0, cost: 0};
+                list[cat][clean].qty++;
+                list[cat][clean].cost += cost;
+                total += cost;
+            };
+
+            state.plan.forEach(day => {
+                [day.bf, day.lunch, day.dinner].forEach(meal => {
+                    if (meal.ing) {
+                        meal.ing.forEach(ing => {
+                            let cat = "Varios";
+                            const low = ing.toLowerCase();
+                            if(low.match(/pollo|carne|pescado|atún|huevo|queso/)) cat = "Proteínas";
+                            else if(low.match(/arroz|verde|yuca|papa|avena|pan|fideo/)) cat = "Carbos";
+                            else if(low.match(/tomate|cebolla|pimiento|zanahoria|espinaca|fruta|manzana|aguacate|zapallo|cilantro/)) cat = "Verduras";
+                            add(ing, 0.3, cat);
+                        });
+                    }
+                });
+            });
+
+            const grid = document.getElementById('shoppingGrid');
+            grid.innerHTML = '';
+            
+            const icons = { "Proteínas": "drumstick-bite", "Carbos": "bread-slice", "Verduras": "carrot", "Varios": "box-open" };
+
+            Object.keys(list).forEach(cat => {
+                let itemsHtml = "";
+                for(const [item, data] of Object.entries(list[cat])) {
+                    itemsHtml += `<li class="flex justify-between py-2 border-b border-slate-50 last:border-0 text-sm text-slate-600">
+                        <span>${item}</span> 
+                        <div class="flex gap-2">
+                            <span class="text-xs text-brand-green font-bold">$${data.cost.toFixed(2)}</span>
+                            <span class="bg-slate-100 text-slate-500 px-2 rounded text-xs font-bold">x${data.qty}</span>
+                        </div>
+                    </li>`;
+                }
+                grid.innerHTML += `
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <h4 class="font-bold text-slate-700 text-sm mb-3 uppercase tracking-wide border-b border-slate-200 pb-2 flex items-center gap-2">
+                            <i class="fas fa-${icons[cat]||'circle'} text-brand-green"></i> ${cat}
+                        </h4>
+                        <ul>${itemsHtml}</ul>
+                    </div>`;
+            });
+            document.getElementById('shoppingTotal').innerText = `$${(total+5).toFixed(2)}`;
+        }
+
+        function switchTab(tab) {
+            document.getElementById('view-plan').style.display = tab==='plan'?'block':'none';
+            document.getElementById('view-shopping').style.display = tab==='shopping'?'block':'none';
+            const btnP = document.getElementById('tab-plan'); const btnS = document.getElementById('tab-shopping');
+            if(tab==='plan'){
+                btnP.className = "px-6 py-3 text-sm font-bold text-brand-green border-b-2 border-brand-green transition bg-white rounded-t-lg";
+                btnS.className = "px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition";
+            } else {
+                btnS.className = "px-6 py-3 text-sm font-bold text-brand-green border-b-2 border-brand-green transition bg-white rounded-t-lg";
+                btnP.className = "px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition";
+            }
+        }
+
+        let currentModalRecipe = null;
+
+        function openRecipe(dayIdx, type) {
+            const item = state.plan[dayIdx][type];
+            currentModalRecipe = item; // Store for AI context
+            document.getElementById('modalTitle').innerText = item.name;
+            document.getElementById('modalIcon').innerText = item.icon;
+            document.getElementById('modalTags').innerHTML = `<span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded backdrop-blur-md font-bold">${item.tag}</span> <span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded backdrop-blur-md">$${item.cost}</span>`;
+            document.getElementById('modalTip').innerText = item.tip;
+            document.getElementById('aiRecipeAnalysis').classList.add('hidden'); // Reset AI analysis
+            document.getElementById('modalIngredients').innerHTML = item.ing.map(i => `<li class="flex items-center gap-3 p-2 bg-slate-50 rounded-lg border border-slate-100"><i class="fas fa-check-circle text-brand-green"></i> ${i}</li>`).join('');
+            document.getElementById('modalSteps').innerHTML = item.step;
+            document.getElementById('recipeModal').classList.remove('hidden');
+        }
+
+        function closeRecipe() { document.getElementById('recipeModal').classList.add('hidden'); }
+        function toggleMeasureGuide() { document.getElementById('measureModal').classList.toggle('hidden'); }
+        function toggleAI() { document.getElementById('aiModal').classList.toggle('hidden'); }
+        function handleEnter(e) { if(e.key==='Enter') sendMessage(); }
+        
+        async function callGeminiAPI(prompt) {
+            if (!apiKey) {
+                return "Clave de API no configurada. Por favor agregue su API key.";
+            }
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("Error API:", error);
+                return "Lo siento, hubo un error al conectar con mi cerebro de IA. Intenta de nuevo.";
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('aiInput');
+            const text = input.value.trim();
+            if(!text) return;
+            
+            const history = document.getElementById('chatHistory');
+            history.innerHTML += `<div class="flex justify-end"><span class="bg-brand-green text-white px-3 py-2 rounded-2xl rounded-tr-none text-xs shadow-sm">${text}</span></div>`;
+            input.value = '';
+            
+            // Add loading indicator
+            const loadingId = 'loading-' + Date.now();
+            history.innerHTML += `<div id="${loadingId}" class="flex justify-start"><span class="bg-slate-100 text-slate-600 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm border border-slate-200 flex items-center"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span></div>`;
+            history.scrollTop = history.scrollHeight;
+
+            const systemPrompt = `Eres el Dr. Gutierres, experto nutricionista clínico. El usuario pesa ${state.profile.weight}kg, tiene Hígado Graso Grado 3 (S3) y Poliglobulia. Responde de forma breve, empática y profesional. Prioriza alimentos que bajen la inflamación hepática y mejoren la viscosidad sanguínea. Usa formato Markdown.`;
+            
+            const aiResponse = await callGeminiAPI(systemPrompt + "\nUsuario: " + text);
+            
+            document.getElementById(loadingId).remove();
+            
+            // Render markdown content safely
+            const htmlContent = marked.parse(aiResponse);
+            history.innerHTML += `<div class="flex justify-start max-w-[90%]"><div class="bg-slate-100 text-slate-700 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm border border-slate-200 prose prose-sm">${htmlContent}</div></div>`;
+            history.scrollTop = history.scrollHeight;
+        }
+
+        async function analyzeRecipeWithAI() {
+            if (!currentModalRecipe) return;
+            const container = document.getElementById('aiRecipeAnalysis');
+            container.innerHTML = `<span class="flex items-center gap-1"><span class="typing-dot"></span> Analizando...</span>`;
+            container.classList.remove('hidden');
+            
+            const prompt = `Analiza brevemente (1 párrafo) por qué la receta "${currentModalRecipe.name}" con ingredientes [${currentModalRecipe.ing.join(', ')}] es beneficiosa para un paciente con Hígado Graso S3. Menciona nutrientes clave.`;
+            
+            const analysis = await callGeminiAPI(prompt);
+            container.innerHTML = `<strong class="block mb-1 text-indigo-700">Análisis IA:</strong> ${analysis}`;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

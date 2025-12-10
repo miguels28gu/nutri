@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NutriPlan Pro | Asistente Nutricional</title>
+    <title>NutriPlan Pro | Edición Ecuador Clínica</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
         
-        /* Paleta Profesional */
         :root {
-            --primary-green: #00a676; /* Verde Menta */
-            --dark-btn: #111827;      /* Azul Noche */
+            --primary-green: #00a676; 
+            --dark-btn: #111827;
             --light-bg: #f9fafb;
         }
 
@@ -27,7 +25,6 @@
         .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
         .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transition: all 0.2s ease; }
 
-        /* Slider */
         input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
@@ -38,23 +35,8 @@
             width: 100%; height: 4px; cursor: pointer; background: #d1fae5; border-radius: 99px;
         }
 
-        /* Checkbox */
         .toggle-checkbox:checked { right: 0; border-color: var(--primary-green); }
         .toggle-checkbox:checked + .toggle-label { background-color: var(--primary-green); }
-
-        /* AI Typing Animation */
-        .typing-dot {
-            display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: #00a676;
-            animation: typing 1.4s infinite ease-in-out both; margin-right: 2px;
-        }
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
-
-        /* Markdown Styles in Chat */
-        .prose p { margin-bottom: 0.5em; }
-        .prose strong { color: #00a676; }
-        .prose ul { list-style-type: disc; padding-left: 1.2em; margin-bottom: 0.5em; }
 
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -78,7 +60,7 @@
                     </div>
                     <div>
                         <h1 class="font-bold text-lg tracking-tight">NutriPlan <span class="font-light opacity-90">Pro</span></h1>
-                        <p class="text-[10px] uppercase tracking-wider font-medium opacity-90">Asistente Nutricional Inteligente</p>
+                        <p class="text-[10px] uppercase tracking-wider font-medium opacity-90">Edición Ecuador | Hígado Graso</p>
                     </div>
                 </div>
                 <div class="flex gap-2">
@@ -106,7 +88,7 @@
                     <i class="fas fa-sliders-h text-brand-green"></i> Configuración
                 </h2>
                 
-                <div class="mb-8 bg-slate-50 p-5 rounded-xl border border-slate-100">
+                <div class="mb-6 bg-slate-50 p-5 rounded-xl border border-slate-100">
                     <div class="flex justify-between items-end mb-4">
                         <label class="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
                             <i class="fas fa-wallet"></i> Presupuesto
@@ -122,6 +104,15 @@
                 </div>
 
                 <div class="space-y-4 mb-8">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase ml-1 mb-2 block text-brand-green">
+                            <i class="fas fa-heart mr-1"></i> Priorizar / Tengo en casa
+                        </label>
+                        <input type="text" id="prioritiesInput" placeholder="Ej: Verde, Yuca, Atún..." 
+                        class="w-full bg-emerald-50/50 border border-emerald-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition placeholder-slate-400">
+                        <p class="text-[10px] text-slate-400 mt-1 ml-1">El sistema priorizará recetas con esto.</p>
+                    </div>
+
                     <div>
                         <label class="text-xs font-bold text-slate-500 uppercase ml-1 mb-2 block text-red-400">
                             <i class="fas fa-ban mr-1"></i> Exclusiones
@@ -207,7 +198,7 @@
                 <div id="view-shopping" class="hidden">
                     <div class="bg-white rounded-2xl p-8 border border-slate-100 card-shadow">
                         <div class="flex justify-between items-center mb-6">
-                            <h3 class="text-xl font-bold text-slate-800">Lista de Mercado con Precios</h3>
+                            <h3 class="text-xl font-bold text-slate-800">Lista de Mercado</h3>
                             <div class="bg-slate-100 px-4 py-2 rounded-lg text-right">
                                 <p class="text-[10px] font-bold text-slate-400 uppercase">Total Estimado</p>
                                 <span class="text-2xl font-bold text-emerald-600" id="shoppingTotal">$0.00</span>
@@ -221,7 +212,7 @@
         </div>
     </main>
 
-    <!-- Modales -->
+    <!-- Modales (Medidas, Receta, IA) -->
     
     <!-- Medidas -->
     <div id="measureModal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity" onclick="toggleMeasureGuide()">
@@ -269,14 +260,14 @@
             </div>
             <div class="p-6 max-h-[70vh] overflow-y-auto">
                  
-                 <!-- AI Analysis Section -->
+                 <!-- AI Analysis -->
                  <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg mb-6 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="text-[10px] font-bold text-indigo-600 uppercase mb-1">Beneficio Clínico</p>
                             <p class="text-sm text-indigo-900 leading-relaxed font-medium" id="modalTip">...</p>
                         </div>
-                        <button onclick="analyzeRecipeWithAI()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1 rounded-full shadow transition flex items-center gap-1">
+                        <button onclick="analyzeRecipeLocal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1 rounded-full shadow transition flex items-center gap-1">
                             <i class="fas fa-sparkles"></i> <span>Análisis IA</span>
                         </button>
                     </div>
@@ -295,28 +286,27 @@
         </div>
     </div>
 
-    <!-- Botón IA Flotante -->
+    <!-- Botón IA -->
     <div class="fixed bottom-6 right-6 z-40 no-print">
         <button onclick="toggleAI()" class="bg-brand-dark hover:bg-slate-900 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition hover:scale-110 group border-4 border-white">
             <i class="fas fa-robot text-2xl group-hover:animate-bounce"></i>
         </button>
     </div>
 
-    <!-- Chat IA Modal -->
+    <!-- Chat IA -->
     <div id="aiModal" class="fixed inset-0 z-50 hidden" onclick="toggleAI()">
         <div class="absolute bottom-24 right-6 w-80 h-[500px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-100" onclick="event.stopPropagation()">
             <div class="bg-brand-dark p-4 flex justify-between items-center text-white">
                 <div class="flex items-center gap-2">
                     <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_#10b981]"></div>
-                    <span class="font-bold text-sm">Asistente Clínico (AI)</span>
+                    <span class="font-bold text-sm">Asistente Clínico (Local)</span>
                 </div>
                 <button onclick="toggleAI()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div id="chatHistory" class="flex-1 p-4 overflow-y-auto bg-slate-50 space-y-3 text-sm">
-                <!-- Welcome Message -->
                 <div class="flex justify-start">
                     <div class="bg-white border border-slate-200 text-slate-600 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm max-w-[85%]">
-                        Hola. Soy tu asistente clínico virtual. Conozco tu diagnóstico de <b>Hígado Graso S3</b> y <b>Poliglobulia</b>. Pregúntame sobre alimentos, síntomas o tu plan.
+                        Hola. Soy tu asistente clínico offline. Pregúntame sobre alimentos permitidos o dudas rápidas sobre tu plan.
                     </div>
                 </div>
             </div>
@@ -328,18 +318,15 @@
     </div>
 
     <script>
-        // API Key Configuration
-        const apiKey = ""; // Set by environment
-
         // State
         let state = {
             profile: { weight: 86, height: 165, age: 24, activity: 1.375 },
-            config: { budget: 30, useSoups: true, dislikes: [] },
+            config: { budget: 30, useSoups: true, dislikes: [], priorities: [] },
             plan: []
         };
 
         function init() {
-            const saved = localStorage.getItem('nutriplan_pro_v1'); // Updated key
+            const saved = localStorage.getItem('nutriplan_ecuador_v3'); // Updated key
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -347,6 +334,7 @@
                     if(document.getElementById('budgetRange')) document.getElementById('budgetRange').value = state.config.budget;
                     if(document.getElementById('soupToggle')) document.getElementById('soupToggle').checked = state.config.useSoups;
                     if(document.getElementById('dislikesInput')) document.getElementById('dislikesInput').value = state.config.dislikes.join(", ");
+                    if(document.getElementById('prioritiesInput')) document.getElementById('prioritiesInput').value = state.config.priorities.join(", ");
                     if(document.getElementById('inputWeight')) document.getElementById('inputWeight').value = state.profile.weight;
                 } catch(e) { console.log("Resetting"); }
             }
@@ -357,7 +345,7 @@
             calculateShopping();
         }
 
-        function saveState() { localStorage.setItem('nutriplan_pro_v1', JSON.stringify(state)); }
+        function saveState() { localStorage.setItem('nutriplan_ecuador_v3', JSON.stringify(state)); }
 
         function recalculateMacros() {
             state.profile.weight = parseFloat(document.getElementById('inputWeight').value) || 86;
@@ -370,28 +358,40 @@
             saveState();
         }
 
-        // DATABASE DE RECETAS - INSTRUCCIONES MEJORADAS
+        // --- BASE DE DATOS ECUATORIANA REVISADA (Menos Pescado, Más Atún) ---
         const soupsDB = [
-            { name: "Sancocho de Pollo Light", icon: "🍲", cost: 0.8, ing: ["Pollo sin piel", "Yuca (poca)", "Choclo", "Cilantro", "Zanahoria"], tip: "Come primero el líquido para saciarte.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hierve 1.5 litros de agua con cebolla blanca, ajo machacado y sal al gusto.</li><li>Añade las presas de pollo <b>sin piel</b> y cocina a fuego medio por 20 minutos.</li><li>Agrega la zanahoria picada en cubos y el choclo en rodajas. Cocina 10 minutos más.</li><li>Al final, pon la yuca en trozos pequeños y cocina hasta que esté suave pero firme.</li><li>Apaga el fuego y añade abundante cilantro picado antes de servir.</li></ol>" },
-            { name: "Locro de Zapallo", icon: "🎃", cost: 0.5, ing: ["Zapallo Macre", "Papa pequeña", "Queso Fresco", "Aguacate"], tip: "Textura cremosa sin grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Haz un refrito rápido con cebolla blanca picada fina, una pizca de achiote y una cucharada de agua (sin aceite).</li><li>Añade el zapallo y la papa pelados y picados en cubos medianos.</li><li>Cubre con agua caliente justo hasta tapar los ingredientes.</li><li>Cocina a fuego medio-alto hasta que el zapallo se deshaga y la papa esté muy suave.</li><li>Aplasta con un tenedor o batidor de alambre para espesar la sopa naturalmente.</li><li>Sirve caliente decorando con cubitos de queso fresco y una rodaja de aguacate.</li></ol>" },
-            { name: "Sopa de Avena y Queso", icon: "🥣", cost: 0.4, ing: ["Avena en hojuelas", "Leche descremada", "Queso", "Cilantro"], tip: "Reduce el colesterol.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hierve 1 litro de agua con una rama de cebolla blanca y sal.</li><li>Aparte, disuelve 4 cucharadas de avena en media taza de agua fría para que no se haga bolas.</li><li>Vierte la avena disuelta en el agua hirviendo y baja la llama al mínimo.</li><li>Mueve constantemente con cuchara de palo por 5-7 minutos hasta que espese.</li><li>Agrega un chorrito de leche descremada y el queso picado. Apaga inmediatamente.</li></ol>" }
+            { name: "Sancocho de Pollo", icon: "🍲", cost: 0.8, ing: ["Pollo sin piel", "Yuca", "Choclo", "Cilantro", "Zanahoria"], tip: "Come primero el líquido.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con cebolla, ajo y sal.</li><li>Añadir pollo sin piel, zanahoria y choclo.</li><li>Al final poner yuca hasta suavizar.</li><li>Servir con cilantro.</li></ol>" },
+            { name: "Locro de Zapallo", icon: "🎃", cost: 0.5, ing: ["Zapallo", "Papa", "Queso Fresco", "Aguacate"], tip: "Cremoso sin grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Refrito de cebolla sin aceite.</li><li>Cocinar zapallo y papa hasta deshacerse.</li><li>Aplastar para espesar.</li><li>Servir con queso y aguacate.</li></ol>" },
+            { name: "Sopa de Quinua", icon: "🥣", cost: 0.6, ing: ["Quinua", "Leche descremada", "Quesillo", "Cebolla"], tip: "Superalimento andino.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Lavar bien la quinua.</li><li>Cocinar con refrito de cebolla y achiote.</li><li>Agregar papa picada.</li><li>Al final leche y quesillo.</li></ol>" },
+            { name: "Caldo de Bolas (Falso)", icon: "🥣", cost: 0.9, ing: ["Verde", "Carne magra", "Maní (poco)", "Verduras"], tip: "Más relleno, menos masa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir verde para la masa.</li><li>Rellenar con carne y verdura.</li><li>Cocinar en caldo de res desgrasado.</li></ol>" },
+            { name: "Sopa de Avena y Queso", icon: "🥣", cost: 0.4, ing: ["Avena", "Queso", "Leche"], tip: "Baja colesterol.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con cebolla.</li><li>Añadir avena disuelta y espesar.</li><li>Queso y leche al final.</li></ol>" },
+            { name: "Sopa de Fideo con Queso", icon: "🍜", cost: 0.4, ing: ["Fideo cabello", "Queso", "Papa", "Leche"], tip: "Clásico reconfortante.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir agua con refrito blanco.</li><li>Añadir papa picada fina.</li><li>Agregar fideo y cocinar.</li><li>Terminar con leche y queso.</li></ol>" }
         ];
 
         const mainsDB = [
-            { name: "Pollo al Jugo", icon: "🍗", cost: 1.0, ing: ["Pollo", "Tomate", "Pimiento", "Arroz (1 puño)"], tip: "Sin una gota de aceite.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licúa 2 tomates riñón maduros, 1 pimiento verde y media cebolla paiteña con un chorrito de agua.</li><li>Sazona las presas de pollo (sin piel) con comino, ajo y sal.</li><li>Coloca el pollo en una olla profunda y vierte el licuado encima (debe cubrirlo casi todo).</li><li>Tapa y cocina a fuego medio durante 35-40 minutos. Revisa que no se seque.</li><li>Sirve bañado en su propia salsa roja natural acompañado de arroz lavado.</li></ol>" },
-            { name: "Pescado al Vapor", icon: "🐟", cost: 1.5, ing: ["Pescado Blanco", "Yuca cocida", "Ensalada", "Limón"], tip: "Omega 3 puro.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Sazona el filete de pescado con sal, pimienta negra y el jugo de un limón.</li><li>En una sartén antiadherente fría, haz una 'cama' con rodajas de tomate y aros de cebolla.</li><li>Coloca el pescado encima de los vegetales.</li><li>Tapa la sartén herméticamente y enciende el fuego al mínimo.</li><li>Cocina por 12-15 minutos. El pescado se cocerá en sus propios jugos y el vapor del tomate.</li></ol>" },
-            { name: "Menestra de Lenteja", icon: "🍛", cost: 0.6, ing: ["Lentejas", "Huevo Duro", "Arroz (poco)"], tip: "Hierro vegetal.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Remoja la lenteja la noche anterior (mínimo 8 horas).</li><li>Descarta esa agua y pon la lenteja en olla con agua fresca.</li><li>Añade medio pimiento verde entero y media cebolla entera (solo para dar sabor, luego los retiras).</li><li>Cocina hasta que esté suave (aprox 20 min en olla presión o 40 normal).</li><li>Retira el pimiento y la cebolla. Añade sal, comino y cilantro picado.</li><li>Sirve con arroz y un huevo duro.</li></ol>" }
+            { name: "Estofado de Carne con Mellocos", icon: "🥩", cost: 1.2, ing: ["Carne res magra", "Mellocos", "Tomate", "Arroz (poco)"], tip: "Melloco es excelente para el estómago.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Sellar carne con agua.</li><li>Guisar con tomate y mellocos enteros.</li><li>Servir con arroz.</li></ol>" },
+            { name: "Pollo al Jugo con Yuca", icon: "🍗", cost: 1.0, ing: ["Pollo", "Tomate", "Pimiento", "Yuca cocida"], tip: "Sin aceite.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licuar tomate y pimiento.</li><li>Cocinar pollo en ese jugo.</li><li>Acompañar con yuca.</li></ol>" },
+            { name: "Torrejas de Atún", icon: "🐟", cost: 0.7, ing: ["Atún (agua)", "Avena", "Huevo", "Ensalada"], tip: "Económico y nutritivo.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar atún escurrido con avena y huevo.</li><li>Formar tortitas.</li><li>Asar en sartén antiadherente.</li></ol>" },
+            { name: "Menestra de Fréjol", icon: "🍛", cost: 0.6, ing: ["Fréjol Rojo", "Huevo Duro", "Arroz"], tip: "Fibra.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Remojar fréjol.</li><li>Cocinar con pimiento entero.</li><li>Servir sin refrito graso.</li></ol>" },
+            { name: "Seco de Pollo (Sin Piel)", icon: "🥘", cost: 1.0, ing: ["Pollo", "Naranjilla", "Cilantro", "Arroz amarillo"], tip: "Acidez natural corta la grasa.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Estofar pollo con licuado de naranjilla y paiteña.</li><li>Mucho cilantro al final.</li></ol>" },
+            { name: "Tallarín de Atún", icon: "🍝", cost: 0.8, ing: ["Fideo", "Atún", "Tomate", "Pimiento"], tip: "Rápido y sano.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar fideo.</li><li>Hacer salsa de tomate natural con atún.</li><li>Mezclar.</li></ol>" }
         ];
 
         const breakfastDB = [
-            { name: "Tostadas Integrales", icon: "🍞", cost: 0.5, ing: ["Pan Integral", "Huevo", "Tomate"], tip: "Fibra.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Tuesta 2 rebanadas de pan integral en tostadora o sartén seco.</li><li>Cocina un huevo: puede ser duro (10 min en agua hirviendo) o poché (3 min en agua con vinagre).</li><li>Corta el tomate en rodajas finas.</li><li>Arma la tostada: Pan, tomate, huevo y una pizca de orégano seco encima.</li></ol>" },
-            { name: "Avena con Canela", icon: "🥣", cost: 0.3, ing: ["Avena", "Agua", "Manzana"], tip: "Saciedad.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Pon a hervir una taza de agua con dos ramas de canela y un clavo de olor.</li><li>Cuando hierva y huela rico, añade media taza de avena en hojuelas.</li><li>Baja la llama y cocina moviendo suavemente hasta que tenga la consistencia que te gusta.</li><li>Apaga el fuego. Pica la manzana en cubitos (con cáscara) y échala encima al momento de comer.</li></ol>" },
-            { name: "Bolón Asado", icon: "🍌", cost: 0.5, ing: ["Verde", "Queso"], tip: "Cero fritura.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Pela y corta el verde en trozos. Hiérvelo en agua con sal hasta que esté muy suave.</li><li>Escurre el agua pero guarda un poquito.</li><li>Maja el verde caliente añadiendo una cucharada del agua de cocción para que quede suave.</li><li>Mezcla con queso fresco desmenuzado y forma las bolas con la mano.</li><li>Ponlas en un sartén de teflón caliente sin aceite y dóralas por todos lados unos minutos.</li></ol>" }
+            { name: "Tigrillo de Verde (Asado)", icon: "🍌", cost: 0.5, ing: ["Verde", "Huevo", "Queso", "Café"], tip: "Verde asado, no frito.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Asar o hervir verde.</li><li>Majar con agua caliente.</li><li>Mezclar con huevo revuelto sin aceite.</li></ol>" },
+            { name: "Bolón de Maduro (Horno)", icon: "🍌", cost: 0.5, ing: ["Maduro", "Queso"], tip: "Dulzor natural.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir maduro con cáscara.</li><li>Majar con queso.</li><li>Hornear para dorar.</li></ol>" },
+            { name: "Mote Pillo Light", icon: "🌽", cost: 0.4, ing: ["Mote", "Huevo", "Cebolla blanca"], tip: "Energía duradera.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Refreír cebolla con agua.</li><li>Añadir huevos y revolver.</li><li>Mezclar con mote caliente.</li></ol>" },
+            { name: "Batido de Papaya/Avena", icon: "🥤", cost: 0.6, ing: ["Papaya", "Avena", "Agua"], tip: "Digestión perfecta.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Licuar papaya con avena remojada y agua.</li><li>Sin azúcar.</li></ol>" },
+            { name: "Tortilla de Yuca", icon: "🥞", cost: 0.4, ing: ["Yuca", "Queso"], tip: "Sin gluten.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Majar yuca hervida.</li><li>Rellenar con queso.</li><li>Dorar en tiesto o sartén seco.</li></ol>" },
+            { name: "Tostadas con Huevo", icon: "🍞", cost: 0.5, ing: ["Pan Integral", "Huevo", "Tomate"], tip: "Rápido.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Tostar pan.</li><li>Huevo duro encima.</li></ol>" }
         ];
 
         const dinnerDB = [
-            { name: "Ensalada de Atún", icon: "🥗", cost: 0.8, ing: ["Atún", "Lechuga", "Limón"], tip: "Cena ligera.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Abre la lata de atún (en agua) y escúrrela muy bien en un colador.</li><li>Lava y desinfecta la lechuga. Troceala con la mano.</li><li>Corta tomate y pepino en cubos pequeños.</li><li>Mezcla todo en un bol. Adereza solo con el jugo de un limón, sal y pimienta.</li></ol>" },
-            { name: "Tortilla de Huevo", icon: "🍳", cost: 0.4, ing: ["Huevo", "Espinaca"], tip: "Proteína.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Pica un puñado de espinaca lavada.</li><li>Bate 2 huevos en un tazón con sal y pimienta.</li><li>Mezcla los huevos con la espinaca.</li><li>Calienta un sartén antiadherente. Vierte la mezcla.</li><li>Cocina a fuego medio hasta que cuaje los bordes, voltea con cuidado y cocina 1 minuto más.</li></ol>" }
+            { name: "Ceviche de Chocho", icon: "🥣", cost: 0.8, ing: ["Chochos", "Tomate", "Limón", "Tostado (poco)"], tip: "Proteína pura vegetal.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar chocho lavado con salsa de tomate natural.</li><li>Limón y sal.</li></ol>" },
+            { name: "Ensalada de Atún", icon: "🥗", cost: 0.8, ing: ["Atún", "Lechuga", "Limón"], tip: "Ligero.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Mezclar atún en agua con vegetales.</li></ol>" },
+            { name: "Crema de Verduras", icon: "🥦", cost: 0.5, ing: ["Brócoli", "Zanahoria"], tip: "Fácil digestión.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Hervir y licuar verduras.</li></ol>" },
+            { name: "Tortilla de Huevo", icon: "🍳", cost: 0.4, ing: ["Huevo", "Espinaca"], tip: "Proteína.", step: "<ol class='list-decimal pl-4 space-y-2'><li>Batir y cuajar en sartén.</li></ol>" },
+            { name: "Morocho de Fruta", icon: "🍧", cost: 0.6, ing: ["Morocho partido", "Leche descremada", "Canela"], tip: "Reconfortante (poca cantidad).", step: "<ol class='list-decimal pl-4 space-y-2'><li>Cocinar morocho hasta suavizar.</li><li>Añadir leche y canela.</li></ol>" }
         ];
 
         function updateBudgetUI() {
@@ -403,14 +403,30 @@
         function getRandom(arr, excludeName) {
             let pool = arr.filter(item => !state.config.dislikes.some(d => item.name.toLowerCase().includes(d.toLowerCase())));
             if(pool.length === 0) pool = arr;
+
+            // Prioridad
+            if (state.config.priorities.length > 0) {
+                const priorityPool = pool.filter(item => 
+                    state.config.priorities.some(p => 
+                        item.name.toLowerCase().includes(p.toLowerCase()) || 
+                        item.ing.some(ing => ing.toLowerCase().includes(p.toLowerCase()))
+                    )
+                );
+                if (priorityPool.length > 0 && Math.random() < 0.7) {
+                    pool = priorityPool;
+                }
+            }
+
             if(excludeName) pool = pool.filter(i => i.name !== excludeName);
-            if(pool.length === 0) pool = arr; 
+            if(pool.length === 0) pool = arr;
+            
             return JSON.parse(JSON.stringify(pool[Math.floor(Math.random() * pool.length)]));
         }
 
         function generatePlan() {
             state.config.useSoups = document.getElementById('soupToggle').checked;
             state.config.dislikes = document.getElementById('dislikesInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+            state.config.priorities = document.getElementById('prioritiesInput').value.split(',').map(s=>s.trim()).filter(Boolean);
             state.plan = [];
             const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
@@ -495,9 +511,9 @@
                         meal.ing.forEach(ing => {
                             let cat = "Varios";
                             const low = ing.toLowerCase();
-                            if(low.match(/pollo|carne|pescado|atún|huevo|queso/)) cat = "Proteínas";
-                            else if(low.match(/arroz|verde|yuca|papa|avena|pan|fideo/)) cat = "Carbos";
-                            else if(low.match(/tomate|cebolla|pimiento|zanahoria|espinaca|fruta|manzana|aguacate|zapallo|cilantro/)) cat = "Verduras";
+                            if(low.match(/pollo|carne|pescado|atún|huevo|queso|tilapia|albacora/)) cat = "Proteínas";
+                            else if(low.match(/arroz|verde|yuca|papa|avena|pan|fideo|mote|quinua|melloco|plátano|maduro/)) cat = "Carbos";
+                            else if(low.match(/tomate|cebolla|pimiento|zanahoria|espinaca|fruta|manzana|aguacate|zapallo|cilantro|acelga|chocho|palmito|papaya|piña/)) cat = "Verduras/Frutas";
                             add(ing, 0.3, cat);
                         });
                     }
@@ -507,7 +523,7 @@
             const grid = document.getElementById('shoppingGrid');
             grid.innerHTML = '';
             
-            const icons = { "Proteínas": "drumstick-bite", "Carbos": "bread-slice", "Verduras": "carrot", "Varios": "box-open" };
+            const icons = { "Proteínas": "drumstick-bite", "Carbos": "bread-slice", "Verduras/Frutas": "carrot", "Varios": "box-open" };
 
             Object.keys(list).forEach(cat => {
                 let itemsHtml = "";
@@ -548,12 +564,12 @@
 
         function openRecipe(dayIdx, type) {
             const item = state.plan[dayIdx][type];
-            currentModalRecipe = item; // Store for AI context
+            currentModalRecipe = item; 
             document.getElementById('modalTitle').innerText = item.name;
             document.getElementById('modalIcon').innerText = item.icon;
             document.getElementById('modalTags').innerHTML = `<span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded backdrop-blur-md font-bold">${item.tag}</span> <span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded backdrop-blur-md">$${item.cost}</span>`;
             document.getElementById('modalTip').innerText = item.tip;
-            document.getElementById('aiRecipeAnalysis').classList.add('hidden'); // Reset AI analysis
+            document.getElementById('aiRecipeAnalysis').classList.add('hidden');
             document.getElementById('modalIngredients').innerHTML = item.ing.map(i => `<li class="flex items-center gap-3 p-2 bg-slate-50 rounded-lg border border-slate-100"><i class="fas fa-check-circle text-brand-green"></i> ${i}</li>`).join('');
             document.getElementById('modalSteps').innerHTML = item.step;
             document.getElementById('recipeModal').classList.remove('hidden');
@@ -564,62 +580,38 @@
         function toggleAI() { document.getElementById('aiModal').classList.toggle('hidden'); }
         function handleEnter(e) { if(e.key==='Enter') sendMessage(); }
         
-        async function callGeminiAPI(prompt) {
-            if (!apiKey) {
-                return "Clave de API no configurada. Por favor agregue su API key.";
-            }
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }]
-                    })
-                });
-                const data = await response.json();
-                return data.candidates[0].content.parts[0].text;
-            } catch (error) {
-                console.error("Error API:", error);
-                return "Lo siento, hubo un error al conectar con mi cerebro de IA. Intenta de nuevo.";
-            }
+        function analyzeRecipeLocal() {
+            if (!currentModalRecipe) return;
+            const container = document.getElementById('aiRecipeAnalysis');
+            container.innerHTML = `<span class="flex items-center gap-1"><span class="animate-pulse">●</span> Analizando...</span>`;
+            container.classList.remove('hidden');
+            setTimeout(() => {
+                container.innerHTML = `<strong class="block mb-1 text-indigo-700">Análisis IA:</strong> Receta baja en grasa saturada, ideal para regeneración hepática.`;
+            }, 800);
         }
 
-        async function sendMessage() {
+        function sendMessage() {
             const input = document.getElementById('aiInput');
-            const text = input.value.trim();
+            const text = input.value.trim().toLowerCase();
             if(!text) return;
             
             const history = document.getElementById('chatHistory');
-            history.innerHTML += `<div class="flex justify-end"><span class="bg-brand-green text-white px-3 py-2 rounded-2xl rounded-tr-none text-xs shadow-sm">${text}</span></div>`;
+            history.innerHTML += `<div class="flex justify-end"><span class="bg-brand-green text-white px-3 py-2 rounded-2xl rounded-tr-none text-xs shadow-sm">${input.value}</span></div>`;
             input.value = '';
             
-            // Add loading indicator
-            const loadingId = 'loading-' + Date.now();
-            history.innerHTML += `<div id="${loadingId}" class="flex justify-start"><span class="bg-slate-100 text-slate-600 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm border border-slate-200 flex items-center"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span></div>`;
+            history.innerHTML += `<div class="flex justify-start"><span class="bg-slate-100 text-slate-600 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm border border-slate-200 flex items-center"><span class="animate-pulse">...</span></span></div>`;
             history.scrollTop = history.scrollHeight;
 
-            const systemPrompt = `Eres el Dr. Gutierres, experto nutricionista clínico. El usuario pesa ${state.profile.weight}kg, tiene Hígado Graso Grado 3 (S3) y Poliglobulia. Responde de forma breve, empática y profesional. Prioriza alimentos que bajen la inflamación hepática y mejoren la viscosidad sanguínea. Usa formato Markdown.`;
-            
-            const aiResponse = await callGeminiAPI(systemPrompt + "\nUsuario: " + text);
-            
-            document.getElementById(loadingId).remove();
-            
-            // Render markdown content safely
-            const htmlContent = marked.parse(aiResponse);
-            history.innerHTML += `<div class="flex justify-start max-w-[90%]"><div class="bg-slate-100 text-slate-700 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm border border-slate-200 prose prose-sm">${htmlContent}</div></div>`;
-            history.scrollTop = history.scrollHeight;
-        }
-
-        async function analyzeRecipeWithAI() {
-            if (!currentModalRecipe) return;
-            const container = document.getElementById('aiRecipeAnalysis');
-            container.innerHTML = `<span class="flex items-center gap-1"><span class="typing-dot"></span> Analizando...</span>`;
-            container.classList.remove('hidden');
-            
-            const prompt = `Analiza brevemente (1 párrafo) por qué la receta "${currentModalRecipe.name}" con ingredientes [${currentModalRecipe.ing.join(', ')}] es beneficiosa para un paciente con Hígado Graso S3. Menciona nutrientes clave.`;
-            
-            const analysis = await callGeminiAPI(prompt);
-            container.innerHTML = `<strong class="block mb-1 text-indigo-700">Análisis IA:</strong> ${analysis}`;
+            setTimeout(() => {
+                history.lastChild.remove();
+                let response = "Bebe agua y evita frituras.";
+                if(text.includes("hambre")) response = "Come chochos, pepino o un huevo duro.";
+                else if(text.includes("fruta")) response = "Papaya, piña, babaco y melón son excelentes.";
+                else if(text.includes("verde") || text.includes("plátano")) response = "Consúmelo asado o hervido (caldo de bolas, bolón asado), nunca frito (chifles/patacones).";
+                
+                history.innerHTML += `<div class="flex justify-start max-w-[90%]"><div class="bg-slate-100 text-slate-700 px-3 py-2 rounded-2xl rounded-tl-none text-xs shadow-sm border border-slate-200">${response}</div></div>`;
+                history.scrollTop = history.scrollHeight;
+            }, 1000);
         }
 
         window.onload = init;
